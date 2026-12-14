@@ -1,0 +1,10 @@
+import { useState } from 'react';
+import { X } from 'lucide-react';
+import type { Category, Priority, Task } from '../types';
+import { categories } from '../data/seed';
+import { makeId,todayKey } from '../utils/storage';
+export default function TaskDialog({onClose,onSave,initial}:{onClose:()=>void;onSave:(t:Task)=>void;initial?:Task}){
+ const [title,setTitle]=useState(initial?.title||'');const [category,setCategory]=useState<Category>(initial?.category||'Productivity');const [priority,setPriority]=useState<Priority>(initial?.priority||'Medium');const [dueDate,setDueDate]=useState(initial?.dueDate||todayKey());const [dueTime,setDueTime]=useState(initial?.dueTime||'17:00');
+ const save=()=>{if(title.trim())onSave({id:initial?.id||makeId(),title:title.trim(),category,priority,dueDate,dueTime,completed:initial?.completed||false});};
+ return <div className="modal-backdrop" onMouseDown={e=>e.target===e.currentTarget&&onClose()}><section className="dialog"><header><div><p className="eyebrow">MAKE A LITTLE PROGRESS</p><h2>{initial?'Edit task':'Add a task'}</h2></div><button className="icon-btn" onClick={onClose} aria-label="Close"><X size={18}/></button></header><label>Task name<input autoFocus value={title} onChange={e=>setTitle(e.target.value)} placeholder="What would feel good to get done?" onKeyDown={e=>e.key==='Enter'&&save()}/></label><div className="form-row"><label>Category<select value={category} onChange={e=>setCategory(e.target.value as Category)}>{categories.map(c=><option key={c}>{c}</option>)}</select></label><label>Priority<select value={priority} onChange={e=>setPriority(e.target.value as Priority)}>{(['High','Medium','Low'] as Priority[]).map(p=><option key={p}>{p}</option>)}</select></label></div><div className="form-row"><label>Due date<input type="date" value={dueDate} onChange={e=>setDueDate(e.target.value)}/></label><label>Time<input type="time" value={dueTime} onChange={e=>setDueTime(e.target.value)}/></label></div><footer><button className="btn-quiet" onClick={onClose}>Cancel</button><button className="btn-primary" onClick={save} disabled={!title.trim()}>Save task</button></footer></section></div>;
+}
